@@ -1,6 +1,6 @@
 # Verification Log — member-space-ops-supervisor-questions
 
-环境：Windows 10/11，Python 3.13.14（>=3.11 达成），无第三方依赖（仅标准库），pytest 9.2.0。POI
+环境：Windows 10/11，Python 3.13.14（>=3.11 达成），无第三方依赖（仅标准库），pytest 9.2.0。
 
 ## 命令 1：python --version
 ```

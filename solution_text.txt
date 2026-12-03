@@ -1,0 +1,78 @@
+Solution — member-space-ops-supervisor-questions
+
+Public repo (anonymously retrievable, contains every file named below):
+https://github.com/Michaelyi07/member-space-ops-supervisor-questions
+Commit: @HEAD7@ (full SHA @HEAD@).
+
+All data and characters are fictional; no real personal or enterprise information; no client name.
+
+## Deliverables (in the repo)
+
+| 文件 | 说明 | 对应验收标准 |
+|---|---|---|
+| docs/question_bank.csv | 题库 CSV（28 题，含 8 字段 + category 元数据） | AC1/AC4 |
+| docs/question_bank.json | 题库 JSON（28 题，机读同构，与 CSV 一一对应） | AC1/AC4 |
+| docs/dashboard_data.csv | 认证判定情景题所用的虚构看板数据表（D01-D05） | AC2 |
+| build_question_bank.py | 题库唯一正源生成器（确定性重建全部输出） | — |
+| verify_gates.py | 一键闸口核验（7 项机械断言） | 全部 AC |
+| tests/test_acceptance.py | pytest 自动化验收测试（11 项） | 全部 AC |
+| verification_log.md / README.md | 真实运行命令原始输出记录 / 使用与口径说明 | 全部 AC |
+
+## Acceptance criteria — 逐条对应（原文 → 实现物 + 验证）
+
+1. "A total of 28 questions, with the number of question types consistent with this order."
+   → 实数 28 题：单选 8（Q01-Q08）、多选 6（Q09-Q14）、情景 14（Q15-Q28）。机械断言 `verify_gates.py` AC1 与 pytest `test_ac1_total_28`/`test_ac1_type_mix` 均 PASS。
+2. "No fewer than 5 scenario-based questions on certification determination, each accompanied by a fictional data table."
+   → 认证判定情景题 5 道（Q15-Q19），每题题干内嵌虚构看板 Markdown 数据表，且 `table_id`（D01-D05）指向 `docs/dashboard_data.csv` 对应行；按通过线测验 80/对练 75 判 L1/L2 与干预分级。`test_ac2_certification_scenarios_min5_with_table` PASS。
+3. "No fewer than 2 questions on the boundaries of AI usage."
+   → AI 使用边界题 2 道（Q08 单选、Q12 多选），口径：AI 输出进复核队列、不得直接对外发送、AI 不计算金额。`test_ac3_ai_boundary_min2` PASS。
+4. "Every question includes an answer and explanation."
+   → 28/28 题 answer 与 explanation 非空，8 个必备字段齐全，answer 字母均落在 options 范围内。`test_ac4_*`（3 项）PASS。
+
+题库构成（订单【本单范围】）：28=单选8+多选6+情景14；情景题分三类逐字对齐——①认证判定 5（Q15-Q19）②风险处置 5（Q20-Q24，覆盖会员 60 天无互动/商机在匹配中停留 15 天/投诉 48 小时未闭环）③审批判断 4（Q25-Q28，核对是否含承诺/敏感需求/经复核）。AI 使用边界题≥2。每题字段 question_id/type/stem/options/answer/explanation/knowledge_point/difficulty 齐全，CSV 与 JSON 双格式交付。
+
+## 代表题摘录（完整 28 题见仓库 docs/question_bank.json/.csv）
+
+【Q15 认证判定·附虚构数据表】下表为新人乙的带教看板数据（虚构）。能否授予乙 L1 或 L2？应采取哪一级干预？
+| 新人 | 入职天数 | 测验分(线80) | 对练均分(线75) | 影子期任务差错 |
+|---|---|---|---|---|
+| 乙 | 45 | 72 | 70 | 3 |
+答案 C（两项均不达标→补救培训干预）。解析：乙 72<80、70<75 双不达标，差错 3 次亦超 L2 线，干预=重新带教+限期复测。
+【Q22 风险处置】会员投诉 48 小时未闭环→答案 A（立即介入+CRM 留痕闭环，严重或影响面大时升级）；C 清零预警指标=数据造假严禁。
+【Q12 AI 使用边界(多选)】违反项=A(直接外发)/B(AI 计算金额)/D(AI 自动批准草稿)；合规=C(进复核队列+人工复核)、E(内部周报人工审阅)。
+
+## Verification record (real commands, raw outputs; env noted)
+
+环境：Windows，Python 3.13.14（>=3.11 达成），无第三方依赖（仅标准库），pytest 9.2.0。
+
+$ python build_question_bank.py
+built 28 questions -> docs/question_bank.json, docs/question_bank.csv, docs/dashboard_data.csv
+
+$ python verify_gates.py
+[PASS] AC1 题量与题型构成 28=8单选+6多选+14情景
+[PASS] AC2 认证判定情景 ≥5 且每题附虚构看板数据表（认证判定情景=5，附表齐全=5/5）
+[PASS] AC3 AI 使用边界题 ≥2（=2，Q08/Q12）
+[PASS] AC4 每题均有答案与解析（8 字段齐全，答案字母合法）
+[PASS] 结构 question_id 唯一且 type 合法
+[PASS] 情景三类构成 14=认证5+风险5+审批4
+[PASS] 脱敏 无客户/平台代号
+ALL GATES: PASS  (exit code 0)
+
+$ python -m pytest -v
+collected 11 items
+tests/test_acceptance.py::test_ac1_total_28 PASSED
+tests/test_acceptance.py::test_ac1_type_mix PASSED
+tests/test_acceptance.py::test_ac2_certification_scenarios_min5_with_table PASSED
+tests/test_acceptance.py::test_ac3_ai_boundary_min2 PASSED
+tests/test_acceptance.py::test_ac4_every_question_has_answer_and_explanation PASSED
+tests/test_acceptance.py::test_ac4_required_fields_complete PASSED
+tests/test_acceptance.py::test_ac4_answer_letters_valid PASSED
+tests/test_acceptance.py::test_unique_ids_and_valid_types PASSED
+tests/test_acceptance.py::test_scenario_categories_makeup PASSED
+tests/test_acceptance.py::test_no_client_or_platform_names PASSED
+tests/test_acceptance.py::test_csv_json_parity PASSED
+================ 11 passed ================
+
+## Scope and boundaries
+
+投标 scope 对齐：交付题库 CSV+JSON（8 字段）、虚构看板数据表、验证记录；全虚构匿名材料，无客户名；不含真实账号数据作业；第三方模型 API/云费由客户自理（本单不涉）。
