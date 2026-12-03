@@ -6,15 +6,17 @@ Commit: @HEAD7@ (full SHA @HEAD@).
 
 All data and characters are fictional; no real personal or enterprise information; no client name.
 
+正文自含核心证据.content of the two data files is embedded below so the CSV/JSON can be verified offline without fetching the repo.
+
 ## Deliverables (in the repo)
 
 | 文件 | 说明 | 对应验收标准 |
 |---|---|---|
 | docs/question_bank.csv | 题库 CSV（28 题，含 8 字段 + category 元数据） | AC1/AC4 |
 | docs/question_bank.json | 题库 JSON（28 题，机读同构，与 CSV 一一对应） | AC1/AC4 |
-| docs/dashboard_data.csv | 认证判定情景题所用的虚构看板数据表（D01-D05） | AC2 |
+| docs/dashboard_data.csv | 认证判定情景题所用的虚构看板数据表（D01-D05，全量见下） | AC2 |
 | build_question_bank.py | 题库唯一正源生成器（确定性重建全部输出） | — |
-| verify_gates.py | 一键闸口核验（7 项机械断言） | 全部 AC |
+| verify_gates.py | 一键闸口核验（7 项机械断言，代码见下） | 全部 AC |
 | tests/test_acceptance.py | pytest 自动化验收测试（11 项） | 全部 AC |
 | verification_log.md / README.md | 真实运行命令原始输出记录 / 使用与口径说明 | 全部 AC |
 
@@ -23,13 +25,38 @@ All data and characters are fictional; no real personal or enterprise informatio
 1. "A total of 28 questions, with the number of question types consistent with this order."
    → 实数 28 题：单选 8（Q01-Q08）、多选 6（Q09-Q14）、情景 14（Q15-Q28）。机械断言 `verify_gates.py` AC1 与 pytest `test_ac1_total_28`/`test_ac1_type_mix` 均 PASS。
 2. "No fewer than 5 scenario-based questions on certification determination, each accompanied by a fictional data table."
-   → 认证判定情景题 5 道（Q15-Q19），每题题干内嵌虚构看板 Markdown 数据表，且 `table_id`（D01-D05）指向 `docs/dashboard_data.csv` 对应行；按通过线测验 80/对练 75 判 L1/L2 与干预分级。`test_ac2_certification_scenarios_min5_with_table` PASS。
+   → 认证判定情景题 5 道（Q15-Q19），每题题干内嵌虚构看板 Markdown 数据表，且 `table_id`（D01-D05）指向 `docs/dashboard_data.csv` 对应行；按通过线测验 80/对练 75 判 L1/L2 与干预分级。`test_ac2_certification_scenarios_min5_with_table` PASS。五张数据表全量内容见下方嵌入表。
 3. "No fewer than 2 questions on the boundaries of AI usage."
    → AI 使用边界题 2 道（Q08 单选、Q12 多选），口径：AI 输出进复核队列、不得直接对外发送、AI 不计算金额。`test_ac3_ai_boundary_min2` PASS。
 4. "Every question includes an answer and explanation."
-   → 28/28 题 answer 与 explanation 非空，8 个必备字段齐全，answer 字母均落在 options 范围内。`test_ac4_*`（3 项）PASS。
+   → 28/28 题 answer 与 explanation 非空，8 个必备字段齐全，answer 字母均落在 options 范围内（程序化断言 `all(...)` = True）。`test_ac4_*`（3 项）PASS。
 
-题库构成（订单【本单范围】）：28=单选8+多选6+情景14；情景题分三类逐字对齐——①认证判定 5（Q15-Q19）②风险处置 5（Q20-Q24，覆盖会员 60 天无互动/商机在匹配中停留 15 天/投诉 48 小时未闭环）③审批判断 4（Q25-Q28，核对是否含承诺/敏感需求/经复核）。AI 使用边界题≥2。每题字段 question_id/type/stem/options/answer/explanation/knowledge_point/difficulty 齐全，CSV 与 JSON 双格式交付。
+题库构成（订单【本单范围】逐字对齐）：28=单选8+多选6+情景14；情景题分三类——①认证判定 5（Q15-Q19，附虚构看板数据表，判 L1/L2 与干预分级，通过线测验80/对练75）②风险处置 5（Q20-Q24，覆盖会员 60 天无互动/商机在匹配中停留 15 天/投诉 48 小时未闭环，选处置动作与是否升级）③审批判断 4（Q25-Q28，核对是否含承诺/敏感需求/经复核）。AI 使用边界题≥2。每题字段 question_id/type/stem/options/answer/explanation/knowledge_point/difficulty 齐全，CSV 与 JSON 双格式交付，全部数据与人物虚构。
+
+## 交付物内容内嵌（可离线核对，对应 AC1/AC2/AC4）
+
+【docs/dashboard_data.csv 全量 5 行（认证判定情景题所附的虚构看板数据表，AC2）】
+table_id,newcomer,days_since_onboarding,test_score,roleplay_avg,shadow_errors
+D01,乙,45,72,70,3
+D02,丙,50,85,78,1
+D03,丁,38,81,74,2
+D04,戊,60,90,82,0
+D05,己,30,66,58,5
+
+【题库 28 题清单（question_id | type | category | difficulty | 答案 | 通过线判级）——JSON/CSV 各题一致】
+Q01 single 认证判定 易 A｜Q02 single 认证判定 易 A｜Q03 single 认证判定 易 A｜Q04 single 风险处置 中 A｜Q05 single 风险处置 中 A｜Q06 single 审批判断 中 A｜Q07 single 审批判断 中 A｜Q08 single AI使用边界 中 A
+Q09 multiple 认证判定 中 AB｜Q10 multiple 认证判定 中 AB｜Q11 multiple 审批判断 中 ABC｜Q12 multiple AI使用边界 难 ABD｜Q13 multiple 风险处置 易 ABC｜Q14 multiple 风险处置 难 ABD
+Q15 scenario 认证判定 中 C(附表D01 乙72/70→补救)｜Q16 scenario 认证判定 中 C(附表D02 丙85/78差1→L2)｜Q17 scenario 认证判定 中 D(附表D03 丁81/74→补对练)｜Q18 scenario 认证判定 难 B(附表D04 戊90/82零差错→L2骨干)｜Q19 scenario 认证判定 难 C(附表D05 己66/58→升级)
+Q20 scenario 风险处置 中 B｜Q21 scenario 风险处置 中 A｜Q22 scenario 风险处置 难 A｜Q23 scenario 风险处置 易 A｜Q24 scenario 风险处置 易 B
+Q25 scenario 审批判断 中 B｜Q26 scenario 审批判断 中 B｜Q27 scenario 审批判断 中 B｜Q28 scenario 审批判断 难 B
+（每题 8 字段齐全、answer 落在 options 字母内——程序化断言 all=True；CSV 与 JSON 28 行一一对应，test_csv_json_parity PASS）
+
+【verify_gates.py 核心判定逻辑（机制级断言，对标 4 条 AC）】
+len(bank)==28 且 single==8 且 multiple==6 且 scenario==14   # AC1
+cert=[scenario 且 category=认证判定]; len(cert)>=5 且每题 table_id∈dashboard 且题干含 Markdown 表   # AC2
+len([category 含 AI])>=2   # AC3
+全部 28 题 8 字段非空 且 answer 字母 ⊆ options 字母   # AC4
+情景严格构成 scen_cats[认证判定]==5 且 [风险处置]==5 且 [审批判断]==4
 
 ## 代表题摘录（完整 28 题见仓库 docs/question_bank.json/.csv）
 
@@ -39,7 +66,7 @@ All data and characters are fictional; no real personal or enterprise informatio
 | 乙 | 45 | 72 | 70 | 3 |
 答案 C（两项均不达标→补救培训干预）。解析：乙 72<80、70<75 双不达标，差错 3 次亦超 L2 线，干预=重新带教+限期复测。
 【Q22 风险处置】会员投诉 48 小时未闭环→答案 A（立即介入+CRM 留痕闭环，严重或影响面大时升级）；C 清零预警指标=数据造假严禁。
-【Q12 AI 使用边界(多选)】违反项=A(直接外发)/B(AI 计算金额)/D(AI 自动批准草稿)；合规=C(进复核队列+人工复核)、E(内部周报人工审阅)。
+【Q12 AI 使用边界(多选)】违反项=A(直接外发)/B(AI 计算金额)/D(AI 自动批准草稿)；合规=C(进复核队列+人工复核)、E(内部周报人工审阅)。口径：AI 输出进复核队列、不得直接对外发送、AI 不计算金额。
 
 ## Verification record (real commands, raw outputs; env noted)
 
