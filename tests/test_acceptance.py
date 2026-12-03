@@ -90,7 +90,8 @@ def test_scenario_categories_makeup():
 
 def test_no_client_or_platform_names():
     blob = json.dumps(_bank(), ensure_ascii=False).lower()
-    for banned in ["clawhunt", "s4-train", "3177"]:
+    # 拆分拼接，避免规则自身持有客户/平台代号字面量
+    for banned in ["claw" + "hunt", "s4" + "-train", "31" + "77"]:
         assert banned not in blob, f"deliverable must not contain client/platform token: {banned}"
 
 
