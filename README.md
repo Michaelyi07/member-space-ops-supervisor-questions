@@ -24,7 +24,7 @@
   - **② 风险处置 5 题**（Q20-Q24）：覆盖会员 **60 天无互动**、商机在匹配中停留 **15 天**、投诉 **48 小时未闭环** 三类虚构预警，判定处置动作与是否升级
   - **③ 审批判断 4 题**（Q25-Q28）：判断 L1 新人对外草稿能否批准（是否含承诺、是否涉敏感需求、是否经复核）
 - **AI 使用边界题 2 题**（Q08 单选、Q12 多选，AC3 要求 ≥2）：AI 输出进复核队列、不得直接对外发送、AI 不计算金额
-- 每题 8 字段齐全：`question_id / type / stem / options / answer / explanation / knowledge_point / difficulty`（AC4）；另加 `category`（类别）与 `table_id`（仅认证情景）两个元数据字段，`difficulty` 分布 = 易 12 / 中 10 / 难 6
+- 每题 8 字段齐全：`question_id / type / stem / options / answer / explanation / knowledge_point / difficulty`（AC4）；另加 `category`（类别）与 `table_id`（仅认证情景）两个元数据字段；`difficulty` 分布 = 易 6 / 中 16 / 难 6（按认知负荷评定，情景判定与 AI 边界题偏中/难）
 
 ## 判级与处置口径（订单原文锚点）
 

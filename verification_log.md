@@ -1,6 +1,6 @@
 # Verification Log — member-space-ops-supervisor-questions
 
-环境：Windows 10/11，Python 3.13.14（>=3.11 达成），无第三方依赖（仅标准库），pytest 9.2.0。
+环境：Windows 10/11，Python 3.13.14（>=3.11 达成），无第三方依赖（仅标准库），pytest 9.2.0。POI
 
 ## 命令 1：python --version
 ```
@@ -47,7 +47,7 @@ tests/test_acceptance.py::test_unique_ids_and_valid_types PASSED         [ 72%]
 tests/test_acceptance.py::test_scenario_categories_makeup PASSED         [ 81%]
 tests/test_acceptance.py::test_no_client_or_platform_names PASSED        [ 90%]
 tests/test_acceptance.py::test_csv_json_parity PASSED                    [100%]
-============================= 11 passed in 0.19s ==============================
+============================= 11 passed in 0.12s ==============================
 ```
 
 > 说明：pytest 头部平台信息行（platform/rootdir 含本机绝对路径）已从本记录中省略，以去除本机身份；逐条测试项与统计行完整保留。
